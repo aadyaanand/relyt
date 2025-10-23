@@ -1,0 +1,204 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts Account[]
+  sessions Session[]
+
+  // LYT-specific fields
+  batteries     Battery[]
+  badges        UserBadge[]
+  impactStats   ImpactStats?
+  location      String? // User's city/location for leaderboard
+  ecoPoints     Int      @default(0)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Battery {
+  id          String      @id @default(cuid())
+  userId      String
+  type        BatteryType
+  brand       String?
+  model       String?
+  voltage     Float?
+  capacity    Float? // in mAh
+  health      HealthStatus @default(UNKNOWN)
+  status      BatteryStatus @default(ACTIVE)
+  scannedAt   DateTime    @default(now())
+  recycledAt  DateTime?
+  notes       String?
+  imageUrl    String?
+  
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([health])
+  @@index([status])
+}
+
+model DropOffLocation {
+  id          String    @id @default(cuid())
+  name        String
+  address     String
+  city        String
+  state       String
+  zipCode     String
+  latitude    Float
+  longitude   Float
+  phone       String?
+  website     String?
+  acceptsTypes BatteryType[]
+  verified    Boolean   @default(false)
+  ecoBadges   String[]  // Array of eco certification badges
+  hours       Json?     // Operating hours as JSON
+  description String?
+  
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([latitude, longitude])
+  @@index([city])
+}
+
+model UserBadge {
+  id        String   @id @default(cuid())
+  userId    String
+  badgeType BadgeType
+  earnedAt  DateTime @default(now())
+  level     Int      @default(1)
+  
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeType])
+}
+
+model ImpactStats {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  batteriesTracked  Int      @default(0)
+  batteriesRecycled Int      @default(0)
+  wasteDiverted     Float    @default(0) // in pounds
+  co2Offset         Float    @default(0) // in kg
+  ecoPoints         Int      @default(0)
+  
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  updatedAt         DateTime @updatedAt
+}
+
+model BatterySwap {
+  id          String       @id @default(cuid())
+  donorId     String
+  recipientId String?
+  batteryId   String
+  status      SwapStatus   @default(AVAILABLE)
+  location    String
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([status])
+  @@index([location])
+}
+
+// Enums
+enum BatteryType {
+  AA
+  AAA
+  C
+  D
+  NINE_VOLT
+  LITHIUM_ION
+  NICKEL_CADMIUM
+  NICKEL_METAL_HYDRIDE
+  LEAD_ACID
+  BUTTON_CELL
+  OTHER
+}
+
+enum HealthStatus {
+  EXCELLENT
+  GOOD
+  FAIR
+  POOR
+  DEAD
+  UNKNOWN
+}
+
+enum BatteryStatus {
+  ACTIVE
+  RECHARGED
+  RECYCLED
+  DISPOSED
+}
+
+enum BadgeType {
+  BATTERY_HERO
+  RECYCLER
+  POWER_SAVER
+  ECO_WARRIOR
+  COMMUNITY_HELPER
+  SUSTAINABILITY_CHAMPION
+}
+
+enum SwapStatus {
+  AVAILABLE
+  REQUESTED
+  CLAIMED
+  COMPLETED
+  CANCELLED
+}

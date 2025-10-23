@@ -1,0 +1,131 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;600&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+
+:root{
+  --ly-bg: #FAFAFA;
+  --ly-bg-alt: #F7F3FF;
+  --ly-blue: #AEB8FF;
+  --ly-coral: #FFB6A3;
+  --ly-green: #BFFFA5;
+  --ly-purple: #C7A6FF;
+  --ly-shadow: rgba(0,0,0,0.08);
+  --ly-text: #1A1A1A;
+}
+
+/* Global baseline reset */
+*{box-sizing:border-box}
+html,body{height:100%;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; color:#1A1A1A; margin:0; padding:0}
+
+/* Noise overlay (low opacity grain) */
+.noise-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url('/noise.png');
+  opacity: 0.04;
+  mix-blend-mode: overlay;
+  z-index: 0;
+}
+
+/* Glow and fuzzy helpers */
+.glow { box-shadow: 0 0 15px rgba(255,200,255,0.25), 0 0 40px rgba(200,220,255,0.15); }
+.shadow-fuzzy { box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+.fuzzy { filter: blur(1.5px) saturate(110%); }
+
+/* Card style */
+.ly-card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.66));
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 24px;
+  padding: 1.25rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.06);
+  backdrop-filter: blur(8px);
+  color: #1A1A1A !important;
+}
+
+/* Buttons */
+.btn-primary {
+  border-radius: 14px;
+  padding: 0.65rem 1.15rem;
+  background: linear-gradient(135deg, var(--ly-blue), var(--ly-coral));
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 6px 28px rgba(174,184,255,0.12);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.btn-primary:hover { transform: translateY(-3px); box-shadow: var(--tw-shadow, 0 10px 40px rgba(174,184,255,0.14)); }
+
+.btn-secondary {
+  border-radius: 14px;
+  padding: 0.65rem 1.15rem;
+  background: linear-gradient(135deg, var(--ly-green), var(--ly-yellow));
+  color: var(--ly-text);
+  font-weight: 600;
+  box-shadow: 0 6px 28px rgba(191,255,165,0.12);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+.btn-secondary:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(191,255,165,0.14); }
+
+/* Input focus */
+.input-ly:focus {
+  outline: none;
+  box-shadow: 0 0 0 6px rgba(174,184,255,0.12);
+  border-radius: 12px;
+}
+
+/* Map pin container override (ensures map pins use fuzzy style) */
+.map-pin { width:40px; height:40px; border-radius:999px; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 26px rgba(0,0,0,0.08); }
+
+/* Responsive spacing helpers (overwrite older values) */
+.container-max { max-width:1100px; margin:0 auto; padding: 24px; }
+
+/* Small utility to ensure replaced icons use the new size */
+.icon-ly { width: 28px; height: 28px; }
+
+/* Animated background */
+.animated-bg {
+  background: linear-gradient(-45deg, #F7F3FF, #FAFAFA, #F0FDF4, #FEF7ED);
+  background-size: 400% 400%;
+  animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Battery glow effect */
+.battery-glow {
+  filter: drop-shadow(0 0 20px rgba(174, 184, 255, 0.3));
+}
+
+/* Metric glow */
+.metric-glow {
+  text-shadow: 0 0 20px rgba(174, 184, 255, 0.4);
+}
+
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(135deg, var(--ly-blue), var(--ly-coral));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(135deg, var(--ly-purple), var(--ly-green));
+}

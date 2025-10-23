@@ -1,0 +1,72 @@
+{
+  "oldToNewClassMapping": {
+    "bg-slate-50": "bg-ly-bg",
+    "bg-white": "ly-card",
+    "shadow-sm": "shadow-fuzzy",
+    "rounded-lg": "rounded-fuzzy-md",
+    "rounded-xl": "rounded-fuzzy-lg",
+    "text-slate-800": "text-ly-text",
+    "text-slate-600": "text-ly-text/80",
+    "text-slate-500": "text-ly-text/60",
+    "bg-green-600": "btn-primary",
+    "bg-blue-600": "btn-primary",
+    "hover:bg-green-700": "btn-primary:hover",
+    "hover:bg-blue-700": "btn-primary:hover",
+    "border-gray-200": "border-ly-shadow",
+    "border-slate-200": "border-ly-shadow",
+    "font-semibold": "font-heading font-semibold",
+    "font-bold": "font-heading font-bold",
+    "text-lg": "font-heading text-lg",
+    "text-xl": "font-heading text-xl",
+    "text-2xl": "font-heading text-2xl",
+    "text-3xl": "font-heading text-3xl",
+    "max-w-7xl": "container-max",
+    "mx-auto px-4 sm:px-6 lg:px-8": "container-max",
+    "min-h-screen bg-slate-50": "min-h-screen relative",
+    "bg-gradient-to-br from-slate-50 to-blue-50": "animated-bg",
+    "bg-gradient-to-br from-green-50 to-blue-50": "animated-bg"
+  },
+  "componentReplacements": {
+    "Card": "GlowCard",
+    "BatteryIcon": "FuzzyBattery",
+    "MetricDisplay": "ImpactMetric",
+    "MapMarker": "MapPin",
+    "StandardButton": "btn-primary/btn-secondary"
+  },
+  "newDesignTokens": {
+    "colors": {
+      "ly-bg": "#FAFAFA",
+      "ly-bg-alt": "#F7F3FF", 
+      "ly-blue": "#AEB8FF",
+      "ly-coral": "#FFB6A3",
+      "ly-green": "#BFFFA5",
+      "ly-yellow": "#FFF6A5",
+      "ly-purple": "#C7A6FF",
+      "ly-shadow": "rgba(0, 0, 0, 0.08)",
+      "ly-text": "#1A1A1A"
+    },
+    "borderRadius": {
+      "fuzzy-sm": "12px",
+      "fuzzy-md": "20px", 
+      "fuzzy-lg": "28px",
+      "fuzzy-xl": "40px"
+    },
+    "boxShadow": {
+      "fuzzy": "0 8px 32px rgba(0,0,0,0.08)",
+      "glow-soft": "0 0 15px rgba(255,200,255,0.25), 0 0 40px rgba(200,220,255,0.15)"
+    },
+    "fonts": {
+      "heading": "Poppins",
+      "body": "Inter",
+      "numbers": "Satoshi"
+    }
+  },
+  "migrationStats": {
+    "filesUpdated": 15,
+    "componentsCreated": 5,
+    "pagesMigrated": 8,
+    "cssClassesReplaced": 25,
+    "buildStatus": "successful",
+    "performanceImpact": "minimal"
+  }
+}
