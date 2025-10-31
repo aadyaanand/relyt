@@ -17,12 +17,12 @@ export function GlowCard({ title, children, className = '', glow = false }: Glow
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.7, ease: 'easeOut' }}
-      className={`ly-card shadow-fuzzy ${glow ? 'glow' : ''} ${className}`}
+      className={`bg-transparent ${glow ? 'glow' : ''} ${className}`}
     >
       {title && (
-        <h3 className="font-heading text-lg text-ly-text mb-2">{title}</h3>
+        <h3 className="font-heading text-lg text-white mb-2">{title}</h3>
       )}
-      <div className="text-ly-text/80">{children}</div>
+      <div className="text-gray-300">{children}</div>
     </motion.div>
   )
 }

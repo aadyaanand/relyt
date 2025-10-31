@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
+  darkMode: 'class',
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -9,20 +10,38 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'ly-bg': '#FAFAFA',
-        'ly-bg-alt': '#F7F3FF',
-        'ly-blue': '#AEB8FF',
-        'ly-coral': '#FFB6A3',
-        'ly-green': '#BFFFA5',
-        'ly-yellow': '#FFF6A5',
-        'ly-purple': '#C7A6FF',
-        'ly-shadow': 'rgba(0, 0, 0, 0.08)',
-        'ly-text': '#1A1A1A'
+        // Dark Eco-Modern Palette
+        'dark-bg-primary': '#0D0D0D',
+        'dark-bg-secondary': '#161616',
+        'accent-healthy': '#9EE493',
+        'accent-warning': '#FFD580',
+        'accent-recycle': '#FF8B94',
+        'accent-interaction': '#89CFF0',
+        'text-primary': '#F5F5F5',
+        'text-secondary': '#A9A9A9',
+        'border-dark': '#2C2C2C',
+        'shadow-dark': 'rgba(0,0,0,0.5)',
+        'glow-blue': '#89CFF0',
+        // Legacy colors for backward compatibility
+        'ly-bg': '#0D0D0D',
+        'ly-bg-alt': '#161616',
+        'ly-blue': '#89CFF0',
+        'ly-coral': '#FF8B94',
+        'ly-green': '#9EE493',
+        'ly-yellow': '#FFD580',
+        'ly-purple': '#AF52DE',
+        'ly-shadow': 'rgba(0, 0, 0, 0.5)',
+        'ly-text': '#F5F5F5',
+        'ly-text-secondary': '#A9A9A9',
+        'ly-text-tertiary': '#6B6B6B',
+        'ly-border': '#2C2C2C',
+        'ly-surface': '#161616',
+        'ly-surface-elevated': '#1A1A1A'
       },
       fontFamily: {
-        heading: ['Poppins', 'sans-serif'],
-        body: ['Inter', 'sans-serif'],
-        numbers: ['Satoshi', 'sans-serif']
+        heading: ['Inter', 'sans-serif'],
+        body: ['Manrope', 'sans-serif'],
+        numbers: ['Inter', 'sans-serif']
       },
       borderRadius: {
         'fuzzy-sm': '12px',
@@ -31,8 +50,8 @@ module.exports = {
         'fuzzy-xl': '40px'
       },
       boxShadow: {
-        'fuzzy': '0 8px 32px rgba(0,0,0,0.08)',
-        'glow-soft': '0 0 15px rgba(255,200,255,0.25), 0 0 40px rgba(200,220,255,0.15)'
+        'fuzzy': 'none',
+        'glow-soft': 'none'
       }
     }
   },

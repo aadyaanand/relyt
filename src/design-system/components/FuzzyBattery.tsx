@@ -40,21 +40,24 @@ export function FuzzyBattery({
 
   return (
     <motion.div 
-      animate={{ 
-        y: [0, -10, 0],
-        transition: { duration: 4, repeat: Infinity, ease: 'easeInOut' }
-      }}
-      className={`relative ${sizeClasses[size]} rounded-full overflow-hidden battery-glow ${className}`}
-      style={{ 
-        background: `linear-gradient(135deg, rgba(174,184,255,0.95), rgba(255,182,163,0.95))` 
-      }}
+      className={`relative ${sizeClasses[size]} ${className}`}
     >
-      <div className="absolute inset-0 rounded-full opacity-30 blur-sm"></div>
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className={`${iconSizes[size]}`}>{emotions[emotion]}</div>
-      </div>
-      <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs bg-white/30 rounded-full px-2 py-1">
-        {Math.round(fillPercent * 100)}%
+      {/* Simple Battery Icon */}
+      <div className="relative w-full h-full border-2 border-accent-healthy rounded-lg overflow-hidden bg-dark-bg-secondary">
+        {/* Battery Fill */}
+        <div 
+          className="absolute bottom-0 left-0 right-0 transition-all duration-300"
+          style={{ 
+            height: `${fillPercent * 100}%`,
+            background: `linear-gradient(to top, ${fillPercent > 0.7 ? '#9EE493' : fillPercent > 0.3 ? '#FFD580' : '#FF8B94'}, ${fillPercent > 0.7 ? '#7ED47D' : fillPercent > 0.3 ? '#FFC766' : '#FF6B7A'})`
+          }}
+        />
+        {/* Battery Terminal */}
+        <div className="absolute -right-1 top-1/2 -translate-y-1/2 w-1 h-6 bg-accent-healthy rounded-sm" />
+        {/* Percentage Text */}
+        <div className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white">
+          {Math.round(fillPercent * 100)}%
+        </div>
       </div>
     </motion.div>
   )

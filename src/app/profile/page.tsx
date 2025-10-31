@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -92,17 +93,23 @@ export default function ProfilePage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Button className="w-full lyt-button-primary">
-                <Edit3 className="h-4 w-4 mr-2" />
-                Edit Profile
+              <Button className="w-full lyt-button-primary" asChild>
+                <Link href="/profile/edit">
+                  <Edit3 className="h-4 w-4 mr-2" />
+                  Edit Profile
+                </Link>
               </Button>
-              <Button variant="outline" className="w-full">
-                <User className="h-4 w-4 mr-2" />
-                Account Settings
+              <Button variant="outline" className="w-full" asChild>
+                <Link href="/settings">
+                  <User className="h-4 w-4 mr-2" />
+                  Account Settings
+                </Link>
               </Button>
-              <Button variant="outline" className="w-full">
-                <Award className="h-4 w-4 mr-2" />
-                View Achievements
+              <Button variant="outline" className="w-full" asChild>
+                <Link href="/impact">
+                  <Award className="h-4 w-4 mr-2" />
+                  View Impact & Achievements
+                </Link>
               </Button>
             </CardContent>
           </Card>

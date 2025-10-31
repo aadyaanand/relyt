@@ -1,0 +1,13 @@
+PROBLEM: Free APIs (OpenStreetMap/Nominatim) don't have good business data for battery recycling locations.
+
+SOLUTION: You need Google Places API (costs money but worth it)
+
+The app is now set back to use Google Places API. You need to:
+1. Get a Google Cloud account
+2. Enable Places API 
+3. Create an API key
+4. Add GOOGLE_MAPS_API_KEY to .env.local
+
+This will give you ACCURATE results. Free alternatives simply don't have the data coverage needed.
+
+

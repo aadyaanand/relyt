@@ -60,7 +60,7 @@ export default function RechargeBatteryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 p-4 sm:p-6 lg:p-8">
+    <div className="min-h-screen min-h-screen relative p-4 sm:p-6 lg:p-8">
       <div className="max-w-2xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -77,7 +77,7 @@ export default function RechargeBatteryPage() {
               <ArrowLeft className="h-4 w-4" />
               Back
             </Button>
-            <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
+            <h1 className="text-3xl font-bold text-text-primary flex items-center gap-3">
               <BatteryCharging className="h-8 w-8 text-blue-600" />
               Recharge Battery
             </h1>
@@ -93,7 +93,7 @@ export default function RechargeBatteryPage() {
           {/* Battery Info */}
           <Card className="lyt-card">
             <CardHeader>
-              <CardTitle className="text-xl font-semibold text-slate-800 flex items-center gap-2">
+              <CardTitle className="text-xl font-semibold text-text-primary flex items-center gap-2">
                 <span className="text-2xl">🔋</span>
                 Battery to Recharge
               </CardTitle>
@@ -102,15 +102,15 @@ export default function RechargeBatteryPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <Label className="text-sm font-medium text-slate-600">Type</Label>
-                  <p className="text-lg font-semibold text-slate-800">{mockBattery.type}</p>
+                  <p className="text-lg font-semibold text-text-primary">{mockBattery.type}</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-slate-600">Brand</Label>
-                  <p className="text-lg font-semibold text-slate-800">{mockBattery.brand}</p>
+                  <p className="text-lg font-semibold text-text-primary">{mockBattery.brand}</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-slate-600">Model</Label>
-                  <p className="text-lg font-semibold text-slate-800">{mockBattery.model}</p>
+                  <p className="text-lg font-semibold text-text-primary">{mockBattery.model}</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-slate-600">Current Health</Label>
@@ -120,11 +120,11 @@ export default function RechargeBatteryPage() {
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-slate-600">Voltage</Label>
-                  <p className="text-lg font-semibold text-slate-800">{mockBattery.voltage}V</p>
+                  <p className="text-lg font-semibold text-text-primary">{mockBattery.voltage}V</p>
                 </div>
                 <div>
                   <Label className="text-sm font-medium text-slate-600">Capacity</Label>
-                  <p className="text-lg font-semibold text-slate-800">{mockBattery.capacity}mAh</p>
+                  <p className="text-lg font-semibold text-text-primary">{mockBattery.capacity}mAh</p>
                 </div>
               </div>
             </CardContent>
@@ -133,7 +133,7 @@ export default function RechargeBatteryPage() {
           {/* Recharge Details */}
           <Card className="lyt-card">
             <CardHeader>
-              <CardTitle className="text-xl font-semibold text-slate-800 flex items-center gap-2">
+              <CardTitle className="text-xl font-semibold text-text-primary flex items-center gap-2">
                 <Zap className="h-6 w-6 text-yellow-600" />
                 Recharge Details
               </CardTitle>
@@ -185,7 +185,7 @@ export default function RechargeBatteryPage() {
           {/* Recharge Benefits */}
           <Card className="lyt-card border-blue-200 bg-blue-50">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold text-slate-800 flex items-center gap-2">
+              <CardTitle className="text-lg font-semibold text-text-primary flex items-center gap-2">
                 <CheckCircle className="h-5 w-5 text-blue-600" />
                 Recharge Benefits
               </CardTitle>
@@ -222,7 +222,7 @@ export default function RechargeBatteryPage() {
                   onCheckedChange={(checked) => setConfirmRecharge(checked as boolean)}
                 />
                 <div className="flex-1">
-                  <Label htmlFor="confirm" className="text-sm font-medium text-slate-800 cursor-pointer">
+                  <Label htmlFor="confirm" className="text-sm font-medium text-text-primary cursor-pointer">
                     I confirm that I have successfully recharged this battery
                   </Label>
                   <p className="text-xs text-slate-600 mt-1">

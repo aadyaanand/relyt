@@ -40,6 +40,7 @@ export interface LeaderboardEntry {
     image?: string | null
     city?: string | null
     school?: string | null
+    grade?: string | null
   }
   ecoPoints: number
   batteriesTracked: number

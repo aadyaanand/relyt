@@ -110,10 +110,7 @@ export default function DropOffPage() {
 
   return (
     <div className="min-h-screen relative">
-      <Navbar 
-        user={{ name: 'Demo User', email: 'demo@lyt.app' }}
-        ecoPoints={150}
-      />
+      <Navbar />
       
       <div className="container-max py-8">
         <motion.div
@@ -122,12 +119,12 @@ export default function DropOffPage() {
           transition={{ duration: 0.5 }}
           className="text-center mb-8"
         >
-          <h1 className="text-3xl font-bold text-slate-800 mb-2 flex items-center justify-center gap-2">
-            <MapPin className="h-8 w-8 text-green-600" />
+          <h1 className="text-3xl font-bold text-text-primary mb-2 flex items-center justify-center gap-2">
+            <MapPin className="h-8 w-8 text-accent-healthy" />
             Find Battery Drop-Offs Near You
           </h1>
-          <p className="text-slate-600 max-w-2xl mx-auto">
-            Discover nearby battery recycling centers and help keep our planet clean
+          <p className="text-text-secondary max-w-2xl mx-auto">
+            Discover battery recycling centers across Dallas-Fort Worth and help keep our community clean
           </p>
         </motion.div>
 
@@ -141,12 +138,12 @@ export default function DropOffPage() {
           <GlowCard 
             title="Search for Recycling Centers"
             glow={true}
-            className="max-w-2xl mx-auto bg-gradient-to-br from-ly-green/20 to-ly-coral/20"
+            className="max-w-2xl mx-auto"
           >
             <div className="space-y-4">
               <div className="flex gap-3">
                 <Input
-                  placeholder="Enter ZIP code (e.g., 94102)"
+                  placeholder="Enter ZIP code (e.g., 75219, 75063, 75035)"
                   value={zipCode}
                   onChange={(e) => setZipCode(e.target.value)}
                   className="flex-1"
@@ -167,7 +164,7 @@ export default function DropOffPage() {
               
               <div className="flex items-center gap-4">
                 <div className="flex-1 border-t border-slate-200"></div>
-                <span className="text-sm text-slate-500">or</span>
+                <span className="text-sm text-text-secondary">or</span>
                 <div className="flex-1 border-t border-slate-200"></div>
               </div>
               
@@ -182,7 +179,7 @@ export default function DropOffPage() {
               </Button>
               
               {error && (
-                <div className="text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200">
+                <div className="text-accent-recycle text-sm bg-accent-recycle/10 p-3 rounded-lg border border-accent-recycle/30">
                   {error}
                 </div>
               )}
@@ -201,10 +198,10 @@ export default function DropOffPage() {
             {/* Results Header */}
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-slate-800">
+                <h2 className="text-2xl font-bold text-text-primary">
                   {locations.length > 0 ? `${locations.length} Recycling Centers Found` : 'No Results'}
                 </h2>
-                <p className="text-slate-600">
+                <p className="text-text-secondary">
                   {userLocation 
                     ? `Near your location (${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)})`
                     : `Near ZIP code ${zipCode}`
@@ -232,7 +229,7 @@ export default function DropOffPage() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* List View */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-slate-800">List View</h3>
+                  <h3 className="text-lg font-semibold text-text-primary">List View</h3>
                   {locations.map((location, index) => (
                     <DropOffCard key={location.id} location={location} index={index} />
                   ))}
@@ -240,22 +237,22 @@ export default function DropOffPage() {
 
                 {/* Map View */}
                 <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-slate-800">Map View</h3>
+                  <h3 className="text-lg font-semibold text-text-primary">Map View</h3>
                   <DropOffMap locations={locations} />
                 </div>
               </div>
             ) : (
-              <Card className="text-center py-12 bg-gradient-to-br from-slate-50 to-blue-50">
+              <Card className="text-center py-12 bg-dark-bg-secondary border border-border-dark">
                 <CardContent>
                   <div className="space-y-4">
                     <div className="text-4xl">💡</div>
-                    <h3 className="text-xl font-semibold text-slate-800">No drop-offs found nearby</h3>
-                    <p className="text-slate-600 max-w-md mx-auto">
-                      Try another ZIP code or city. You can also search for general recycling centers in your area.
+                    <h3 className="text-xl font-semibold text-text-primary">No drop-offs found nearby</h3>
+                    <p className="text-text-secondary max-w-md mx-auto">
+                      Try another ZIP code in the Dallas-Fort Worth area. We cover locations within 100 miles of Dallas.
                     </p>
                     <Button
                       onClick={handleReset}
-                      className="mt-4 bg-emerald-600 hover:bg-emerald-700 text-white"
+                      className="mt-4 btn-primary"
                     >
                       Try Different Location
                     </Button>
@@ -276,17 +273,17 @@ const DropOffCard = ({ location, index }: { location: DropOffLocation; index: nu
     initial={{ opacity: 0, y: 10 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ duration: 0.3, delay: index * 0.1 }}
-    className="bg-mint-50 rounded-2xl p-4 shadow-sm border border-mint-200 hover:shadow-md transition-all duration-300"
+    className="bg-dark-bg-secondary rounded-2xl p-4 shadow-sm border border-border-dark hover:border-accent-interaction/30 hover:shadow-md transition-all duration-300"
   >
     <div className="flex items-start gap-3">
-      <div className="flex-shrink-0 w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
+      <div className="flex-shrink-0 w-8 h-8 bg-accent-healthy/20 border border-accent-healthy/30 rounded-full flex items-center justify-center">
         <span className="text-sm">🔋</span>
       </div>
       <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-lg text-slate-800 mb-1">{location.name}</h3>
-        <p className="text-sm text-slate-600 mb-2">{location.address}</p>
+        <h3 className="font-semibold text-lg text-text-primary mb-1">{location.name}</h3>
+        <p className="text-sm text-text-secondary mb-2">{location.address}</p>
         
-        <div className="flex items-center gap-4 text-xs text-slate-500 mb-3">
+        <div className="flex items-center gap-4 text-xs text-text-secondary mb-3">
           {location.distance && (
             <span className="flex items-center gap-1">
               <Navigation className="h-3 w-3" />
@@ -306,7 +303,7 @@ const DropOffCard = ({ location, index }: { location: DropOffLocation; index: nu
             <Button
               variant="outline"
               size="sm"
-              className="text-xs bg-white hover:bg-emerald-50 border-emerald-200 text-emerald-700"
+              className="text-xs btn-secondary border-accent-healthy/30 hover:bg-accent-healthy/10 text-accent-healthy"
               onClick={() => window.open(location.website!, '_blank')}
             >
               <Globe className="h-3 w-3 mr-1" />
@@ -316,7 +313,7 @@ const DropOffCard = ({ location, index }: { location: DropOffLocation; index: nu
           <Button
             variant="outline"
             size="sm"
-            className="text-xs bg-white hover:bg-blue-50 border-blue-200 text-blue-700"
+              className="text-xs btn-secondary border-accent-interaction/30 hover:bg-accent-interaction/10 text-accent-interaction"
             onClick={() => {
               const query = encodeURIComponent(location.address)
               window.open(`https://maps.google.com/maps?q=${query}`, '_blank')

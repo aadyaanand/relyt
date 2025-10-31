@@ -1,9 +1,10 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { getUser, User, removeUser } from '@/lib/auth'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { 
@@ -18,7 +19,7 @@ import {
   Battery, 
   Map, 
   BarChart3, 
-  User, 
+  User as UserIcon, 
   Menu,
   Zap,
   Settings,
@@ -37,27 +38,42 @@ interface NavbarProps {
   className?: string
 }
 
-export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
+export function Navbar({ user: userProp, ecoPoints = 0, className = '' }: NavbarProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [user, setUser] = useState<User | null>(userProp || null)
   const pathname = usePathname()
+
+  // Load user from localStorage if not provided as prop
+  useEffect(() => {
+    if (!userProp) {
+      const savedUser = getUser()
+      setUser(savedUser)
+    } else {
+      setUser(userProp)
+    }
+  }, [userProp])
+
+  const handleSignOut = () => {
+    removeUser()
+    setUser(null)
+    window.location.href = '/'
+  }
 
   const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: Home },
     { href: '/batteries', label: 'Batteries', icon: Battery },
     { href: '/dropoff', label: 'Drop-Off Finder', icon: Map },
     { href: '/impact', label: 'Impact', icon: BarChart3 },
-    { href: '/achievements', label: 'Achievements', icon: Award },
-    { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
   ]
 
   const isActive = (href: string) => pathname === href
 
   return (
     <motion.nav
-      initial={{ opacity: 0, y: -20 }}
+      initial={{ opacity: 1, y: 0 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
-      className={`bg-white border-b border-slate-200 sticky top-0 z-50 ${className}`}
+      transition={{ duration: 0 }}
+      className={`bg-dark-bg-secondary border-b border-border-dark sticky top-0 z-50 backdrop-blur-sm ${className}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
@@ -68,7 +84,7 @@ export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
               className="flex items-center gap-2"
             >
               <div className="text-2xl">🔋</div>
-              <span className="text-xl font-bold text-slate-800">LYT</span>
+              <span className="text-xl font-bold text-text-primary">LYT</span>
             </motion.div>
           </Link>
 
@@ -80,8 +96,8 @@ export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
                   variant={isActive(item.href) ? 'default' : 'ghost'}
                   className={`flex items-center gap-2 ${
                     isActive(item.href)
-                      ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                      : 'text-slate-600 hover:text-slate-800 hover:bg-slate-50'
+                      ? 'bg-accent-healthy/20 text-accent-healthy hover:bg-accent-healthy/30'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-dark-bg-primary'
                   }`}
                 >
                   <item.icon className="h-4 w-4" />
@@ -100,7 +116,7 @@ export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
                 animate={{ scale: 1 }}
                 transition={{ delay: 0.3, type: 'spring', stiffness: 200 }}
               >
-                <Badge variant="secondary" className="bg-green-100 text-green-700 font-semibold">
+                <Badge variant="secondary" className="bg-accent-healthy/20 text-accent-healthy font-semibold border border-accent-healthy/30">
                   <Zap className="h-3 w-3 mr-1" />
                   {ecoPoints.toLocaleString()}
                 </Badge>
@@ -119,11 +135,11 @@ export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
                         className="h-8 w-8 rounded-full"
                       />
                     ) : (
-                      <div className="h-8 w-8 rounded-full bg-slate-200 flex items-center justify-center">
-                        <User className="h-4 w-4 text-slate-600" />
+                      <div className="h-8 w-8 rounded-full bg-border-dark flex items-center justify-center">
+                        <UserIcon className="h-4 w-4 text-text-primary" />
                       </div>
                     )}
-                    <span className="hidden sm:block text-slate-700">
+                    <span className="hidden sm:block text-text-primary">
                       {user.name || 'User'}
                     </span>
                   </Button>
@@ -142,7 +158,7 @@ export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/profile" className="flex items-center gap-2">
-                      <User className="h-4 w-4" />
+                      <UserIcon className="h-4 w-4" />
                       Profile
                     </Link>
                   </DropdownMenuItem>
@@ -153,7 +169,10 @@ export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem className="flex items-center gap-2 text-red-600">
+                  <DropdownMenuItem 
+                    className="flex items-center gap-2 text-red-600"
+                    onClick={handleSignOut}
+                  >
                     <LogOut className="h-4 w-4" />
                     Sign Out
                   </DropdownMenuItem>
@@ -161,12 +180,12 @@ export function Navbar({ user, ecoPoints = 0, className = '' }: NavbarProps) {
               </DropdownMenu>
             ) : (
               <div className="flex items-center gap-2">
-                <Button variant="ghost" asChild>
-                  <Link href="/auth/signin">Sign In</Link>
-                </Button>
-                <Button asChild>
-                  <Link href="/auth/signup">Get Started</Link>
-                </Button>
+                  <Button variant="ghost" asChild className="text-text-primary hover:bg-dark-bg-primary">
+                    <Link href="/auth/signin">Sign In</Link>
+                  </Button>
+                  <Button asChild className="btn-primary">
+                    <Link href="/auth/signup">Get Started</Link>
+                  </Button>
               </div>
             )}
 

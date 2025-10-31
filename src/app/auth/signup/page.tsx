@@ -9,8 +9,12 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { User, Mail, Lock, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { saveUser, getUser } from '@/lib/auth';
 
 export default function SignUpPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -19,6 +23,14 @@ export default function SignUpPage() {
   });
   const [isLoading, setIsLoading] = useState(false);
 
+  // Redirect if already logged in
+  useEffect(() => {
+    const user = getUser();
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [router]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -26,8 +38,16 @@ export default function SignUpPage() {
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 2000));
     
+    // Save user session
+    saveUser({
+      id: 'user_' + Date.now(),
+      name: formData.name || formData.email.split('@')[0] || 'User',
+      email: formData.email,
+      image: null
+    });
+    
     // Redirect to dashboard
-    window.location.href = '/dashboard';
+    router.push('/dashboard');
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -38,7 +58,7 @@ export default function SignUpPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen min-h-screen relative flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -46,20 +66,20 @@ export default function SignUpPage() {
         className="w-full max-w-md"
       >
         <div className="mb-8 text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800 mb-6">
+          <Link href="/" className="inline-flex items-center gap-2 text-slate-600 hover:text-text-primary mb-6">
             <ArrowLeft className="h-4 w-4" />
             Back to Home
           </Link>
           <div className="flex items-center justify-center gap-2 mb-4">
             <div className="text-3xl">🔋</div>
-            <h1 className="text-2xl font-bold text-slate-800">LYT</h1>
+            <h1 className="text-2xl font-bold text-text-primary">LYT</h1>
           </div>
           <p className="text-slate-600">Join the eco-friendly battery revolution</p>
         </div>
 
         <Card className="lyt-card">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-semibold text-slate-800">Create Account</CardTitle>
+            <CardTitle className="text-2xl font-semibold text-text-primary">Create Account</CardTitle>
             <p className="text-slate-600">Start tracking your battery impact today</p>
           </CardHeader>
           <CardContent>

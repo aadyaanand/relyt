@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 import "./globals.css";
+import "mapbox-gl/dist/mapbox-gl.css";
 import { AnimatedBackground } from "@/design-system/components/AnimatedBackground";
 
 const inter = Inter({
@@ -15,9 +16,9 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "LYT - Battery Management & Eco Tracking",
-  description: "Track, manage, and responsibly dispose of batteries while making a positive environmental impact.",
-  keywords: ["battery management", "eco tracking", "sustainability", "recycling", "environment"],
+  title: "LYT - Battery Management & Eco Tracking | Dallas-Fort Worth",
+  description: "Track, manage, and responsibly dispose of batteries in the Dallas-Fort Worth area while making a positive environmental impact.",
+  keywords: ["battery management", "eco tracking", "sustainability", "recycling", "environment", "Dallas", "Fort Worth", "DFW"],
 };
 
 export default function RootLayout({
@@ -26,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${inter.variable} ${poppins.variable} font-body antialiased`} style={{ color: '#1A1A1A' }}>
+    <html lang="en" className="dark">
+      <body className={`${inter.variable} ${poppins.variable} font-body antialiased dark bg-dark-bg-primary text-text-primary`} style={{ color: '#F5F5F5', backgroundColor: '#0D0D0D' }}>
         <AnimatedBackground>
           {children}
         </AnimatedBackground>

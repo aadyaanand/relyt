@@ -10,19 +10,19 @@ interface AnimatedBackgroundProps {
 
 export function AnimatedBackground({ children, className = '' }: AnimatedBackgroundProps) {
   return (
-    <div className={`min-h-screen relative overflow-hidden ${className}`} style={{ background: 'linear-gradient(120deg, #FAFAFA, #F7F3FF)' }}>
+    <div className={`min-h-screen relative overflow-hidden ${className}`} style={{ background: '#0D0D0D' }}>
       {/* Animated gradient background */}
       <div className="animated-bg absolute inset-0" />
       
       {/* Noise overlay */}
       <div className="noise-overlay" />
       
-      {/* Floating orbs */}
+      {/* Floating orbs - subtle forest night glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <motion.div
-          className="absolute w-32 h-32 rounded-full opacity-20 blur-xl"
+          className="absolute w-40 h-40 rounded-full opacity-3 blur-3xl"
           style={{
-            background: 'linear-gradient(135deg, #AEB8FF, #FFB6A3)',
+            background: 'linear-gradient(135deg, #9EE493, #6ED483)',
             top: '10%',
             left: '10%'
           }}
@@ -38,9 +38,9 @@ export function AnimatedBackground({ children, className = '' }: AnimatedBackgro
           }}
         />
         <motion.div
-          className="absolute w-24 h-24 rounded-full opacity-15 blur-xl"
+          className="absolute w-36 h-36 rounded-full opacity-3 blur-3xl"
           style={{
-            background: 'linear-gradient(135deg, #BFFFA5, #C7A6FF)',
+            background: 'linear-gradient(135deg, #89CFF0, #6AB2D3)',
             top: '60%',
             right: '20%'
           }}
@@ -56,9 +56,9 @@ export function AnimatedBackground({ children, className = '' }: AnimatedBackgro
           }}
         />
         <motion.div
-          className="absolute w-20 h-20 rounded-full opacity-25 blur-lg"
+          className="absolute w-32 h-32 rounded-full opacity-3 blur-3xl"
           style={{
-            background: 'linear-gradient(135deg, #FFF6A5, #FFB6A3)',
+            background: 'linear-gradient(135deg, #FFD580, #FFC766)',
             bottom: '20%',
             left: '30%'
           }}

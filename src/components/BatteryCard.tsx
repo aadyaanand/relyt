@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { Battery, BatteryType, HealthStatus } from '@/types/battery'
+import { Battery, BatteryType, HealthStatus, BatteryStatus } from '@/types/battery'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -98,10 +98,10 @@ export function BatteryCard({
       whileHover={{ scale: 1.02 }}
       className="w-full"
     >
-      <Card className="ly-card shadow-fuzzy hover:shadow-lg transition-all duration-300">
+      <Card className="bg-transparent border border-white/20 hover:bg-white/5 transition-all duration-300">
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <CardTitle className="text-lg font-heading font-semibold text-ly-text flex items-center gap-2">
+            <CardTitle className="text-lg font-heading font-semibold text-white flex items-center gap-2">
               <FuzzyBattery level={getHealthLevel(battery.health)} size="sm" />
               {getBatteryTypeLabel(battery.type)} Battery
             </CardTitle>
@@ -114,89 +114,116 @@ export function BatteryCard({
         <CardContent className="space-y-4">
           {/* Battery Health Visualization */}
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-sm text-slate-600">
+            <div className="flex items-center justify-between text-sm text-gray-300">
               <span>Battery Health</span>
               <span className="font-medium">{healthPercentage}%</span>
             </div>
             <Progress 
               value={healthPercentage} 
-              className="h-2 bg-slate-100"
+              className="h-2 bg-gray-800"
             />
-            <p className="text-xs text-slate-500">{healthInfo.message}</p>
+            <p className="text-xs text-gray-400">{healthInfo.message}</p>
           </div>
 
           {/* Battery Details */}
           <div className="grid grid-cols-2 gap-4 text-sm">
             {battery.brand && (
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-slate-400" />
-                <span className="text-slate-600">{battery.brand}</span>
+                <Zap className="h-4 w-4 text-gray-400" />
+                <span className="text-gray-300">{battery.brand}</span>
               </div>
             )}
             {battery.model && (
               <div className="flex items-center gap-2">
-                <span className="text-slate-600">{battery.model}</span>
+                <span className="text-gray-300">{battery.model}</span>
               </div>
             )}
             {battery.voltage && (
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-slate-400" />
-                <span className="text-slate-600">{battery.voltage}V</span>
+                <Zap className="h-4 w-4 text-gray-400" />
+                <span className="text-gray-300">{battery.voltage}V</span>
               </div>
             )}
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-slate-400" />
-              <span className="text-slate-600">
+              <Calendar className="h-4 w-4 text-gray-400" />
+              <span className="text-gray-300">
                 {new Date(battery.scannedAt).toLocaleDateString()}
               </span>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex gap-2 pt-2">
-            {battery.health !== HealthStatus.DEAD && (
-              battery.type === BatteryType.LITHIUM_ION ||
-              battery.type === BatteryType.NICKEL_CADMIUM ||
-              battery.type === BatteryType.NICKEL_METAL_HYDRIDE ||
-              battery.type === BatteryType.LEAD_ACID
-            ) && (
+          {battery.status !== BatteryStatus.RECYCLED && (
+            <div className="flex gap-2 pt-2">
+              {battery.health !== HealthStatus.DEAD && (
+                battery.type === BatteryType.LITHIUM_ION ||
+                battery.type === BatteryType.NICKEL_CADMIUM ||
+                battery.type === BatteryType.NICKEL_METAL_HYDRIDE ||
+                battery.type === BatteryType.LEAD_ACID
+              ) && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  asChild
+                  className="flex-1 text-xs bg-transparent border border-white/20 text-white hover:bg-white/10"
+                >
+                  <Link href={`/batteries/${battery.id}/recharge`}>
+                    <RefreshCw className="h-3 w-3 mr-1" />
+                    Recharge
+                  </Link>
+                </Button>
+              )}
               <Button
                 variant="outline"
                 size="sm"
                 asChild
-                className="flex-1 text-xs hover:bg-green-50 hover:text-green-700 hover:border-green-200"
+                className="flex-1 text-xs bg-transparent border border-white/20 text-white hover:bg-white/10"
               >
-                <Link href={`/batteries/${battery.id}/recharge`}>
-                  <RefreshCw className="h-3 w-3 mr-1" />
-                  Recharge
+                <Link href={`/batteries/${battery.id}/recycle`}>
+                  <Recycle className="h-3 w-3 mr-1" />
+                  Recycle
                 </Link>
               </Button>
-            )}
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              className="flex-1 text-xs hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200"
-            >
-              <Link href={`/batteries/${battery.id}/recycle`}>
+              {onDelete && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onDelete(battery.id)}
+                  className="text-xs bg-transparent border border-white/20 text-white hover:bg-white/10"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              )}
+            </div>
+          )}
+          
+          {/* Recycled Status Badge */}
+          {battery.status === BatteryStatus.RECYCLED && (
+            <div className="pt-2 flex items-center gap-2">
+              <Badge className="bg-accent-recycle/20 text-accent-recycle border border-accent-recycle/30">
                 <Recycle className="h-3 w-3 mr-1" />
-                Recycle
-              </Link>
-            </Button>
-            {onDelete && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onDelete(battery.id)}
-                className="text-xs hover:bg-red-50 hover:text-red-700 hover:border-red-200"
-              >
-                <Trash2 className="h-3 w-3" />
-              </Button>
-            )}
-          </div>
+                Recycled
+              </Badge>
+              {battery.recycledAt && (
+                <span className="text-xs text-text-secondary">
+                  {new Date(battery.recycledAt).toLocaleDateString()}
+                </span>
+              )}
+              {onDelete && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onDelete(battery.id)}
+                  className="ml-auto text-xs bg-transparent border border-white/20 text-white hover:bg-white/10"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </Button>
+              )}
+            </div>
+          )}
 
           {/* Status Indicator */}
-          <div className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-2 text-xs text-gray-400">
             <div 
               className="w-2 h-2 rounded-full"
               style={{ backgroundColor: healthInfo.color }}

@@ -1,25 +1,23 @@
 'use client'
 
+import React, { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Navbar } from '@/components/Navbar'
 import { ImpactStats } from '@/components/ImpactStats'
-import { LytMascot } from '@/components/LytMascot'
+import AchievementCard from '@/components/AchievementCard'
+import LeaderboardCard from '@/components/LeaderboardCard'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
+import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
-import { 
-  TrendingUp, 
-  Calendar, 
-  Award, 
-  Target,
-  Share,
-  Download,
-  Leaf,
-  Zap,
-  Droplets
-} from 'lucide-react'
+import { TrendingUp, Award, Trophy, Search } from 'lucide-react'
+import { Achievement, LeaderboardEntry, UserStats } from '@/types/user'
 
-export default function ImpactPage() {
+export default function ImpactCombinedPage() {
+  const [selectedTab, setSelectedTab] = useState<'impact' | 'achievements' | 'leaderboard'>('impact')
+  const [searchQuery, setSearchQuery] = useState('')
+
   const mockImpactStats = {
     batteriesTracked: 12,
     batteriesRecycled: 5,
@@ -29,320 +27,155 @@ export default function ImpactPage() {
     ecoPoints: 150
   }
 
-  const achievements = [
-    {
-      id: '1',
-      title: 'Battery Hero',
-      description: 'Tracked your first 10 batteries',
-      icon: '🔋',
-      earned: true,
-      earnedAt: new Date('2024-01-20')
-    },
-    {
-      id: '2',
-      title: 'Recycler',
-      description: 'Recycled 5 batteries',
-      icon: '♻️',
-      earned: true,
-      earnedAt: new Date('2024-02-01')
-    },
-    {
-      id: '3',
-      title: 'Eco Warrior',
-      description: 'Reach 100 eco points',
-      icon: '🌍',
-      earned: true,
-      earnedAt: new Date('2024-02-05')
-    },
-    {
-      id: '4',
-      title: 'Sustainability Champion',
-      description: 'Reach 1000 eco points',
-      icon: '🏆',
-      earned: false,
-      progress: 150 / 1000
-    },
-    {
-      id: '5',
-      title: 'Power Saver',
-      description: 'Divert 10 lbs of waste',
-      icon: '⚡',
-      earned: false,
-      progress: 2.5 / 10
-    }
+  const mockUserStats: UserStats = {
+    totalBatteriesTracked: 125,
+    totalBatteriesRecycled: 45,
+    totalEcoPoints: 1500,
+    currentStreak: 7,
+    longestStreak: 21,
+    achievementsUnlocked: 8,
+    totalAchievements: 15,
+    level: 5,
+    levelProgress: 75,
+  }
+
+  const mockAchievements: Achievement[] = [
+    { id: '1', name: 'First Battery', description: 'Track your first battery', badgeIcon: '🔋', ecoPointsReward: 10, category: 'tracking', requirement: 1, requirementType: 'batteries_tracked' },
+    { id: '2', name: 'Battery Tracker', description: 'Track 10 batteries', badgeIcon: '📱', ecoPointsReward: 50, category: 'tracking', requirement: 10, requirementType: 'batteries_tracked' },
+    { id: '3', name: 'Power Saver', description: 'Track 50 batteries', badgeIcon: '⚡', ecoPointsReward: 200, category: 'tracking', requirement: 50, requirementType: 'batteries_tracked' },
+    { id: '5', name: 'First Recycler', description: 'Recycle your first battery', badgeIcon: '♻️', ecoPointsReward: 25, category: 'recycling', requirement: 1, requirementType: 'batteries_recycled' },
+    { id: '6', name: 'Eco Warrior', description: 'Recycle 10 batteries', badgeIcon: '🌱', ecoPointsReward: 100, category: 'recycling', requirement: 10, requirementType: 'batteries_recycled' },
   ]
 
-  const monthlyData = [
-    { month: 'Jan', batteries: 8, recycled: 2, points: 80 },
-    { month: 'Feb', batteries: 12, recycled: 5, points: 150 },
-    { month: 'Mar', batteries: 15, recycled: 7, points: 210 },
-    { month: 'Apr', batteries: 18, recycled: 9, points: 280 },
-    { month: 'May', batteries: 22, recycled: 12, points: 350 },
-    { month: 'Jun', batteries: 25, recycled: 15, points: 420 }
+  const unlockedAchievements = mockAchievements.slice(0, 3)
+
+  const mockDFWLeaderboard: LeaderboardEntry[] = [
+    { rank: 1, user: { id: 'u1', name: 'Sarah Chen', image: null, city: 'Dallas', school: 'Highland Park High School', grade: '11th' }, ecoPoints: 2500, batteriesTracked: 200, batteriesRecycled: 75 },
+    { rank: 2, user: { id: 'u2', name: 'Michael Rodriguez', image: null, city: 'Plano', school: 'Plano West Senior High', grade: '12th' }, ecoPoints: 2200, batteriesTracked: 180, batteriesRecycled: 65 },
+    { rank: 3, user: { id: 'u3', name: 'Emma Thompson', image: null, city: 'Frisco', school: 'Frisco High School', grade: '10th' }, ecoPoints: 1950, batteriesTracked: 160, batteriesRecycled: 55 },
+    { rank: 4, user: { id: 'u4', name: 'David Kim', image: null, city: 'Allen', school: 'Allen High School', grade: '9th' }, ecoPoints: 1800, batteriesTracked: 150, batteriesRecycled: 50 },
+    { rank: 5, user: { id: 'u5', name: 'Olivia Martinez', image: null, city: 'McKinney', school: 'McKinney High School', grade: '11th' }, ecoPoints: 1750, batteriesTracked: 145, batteriesRecycled: 48 },
+    { rank: 6, user: { id: 'u6', name: 'James Wilson', image: null, city: 'Richardson', school: 'Richardson High School', grade: '12th' }, ecoPoints: 1650, batteriesTracked: 135, batteriesRecycled: 46 },
+    { rank: 7, user: { id: 'u7', name: 'Sophia Anderson', image: null, city: 'Carrollton', school: 'Hebron High School', grade: '10th' }, ecoPoints: 1600, batteriesTracked: 130, batteriesRecycled: 45 },
+    { rank: 8, user: { id: 'current_user', name: 'You', image: null, city: 'Dallas', school: 'Dallas ISD', grade: '11th' }, ecoPoints: 1500, batteriesTracked: 125, batteriesRecycled: 45 },
+    { rank: 9, user: { id: 'u8', name: 'Alex Johnson', image: null, city: 'Garland', school: 'Garland High School', grade: '9th' }, ecoPoints: 1450, batteriesTracked: 120, batteriesRecycled: 42 },
+    { rank: 10, user: { id: 'u9', name: 'Mia Davis', image: null, city: 'Irving', school: 'Irving High School', grade: '12th' }, ecoPoints: 1400, batteriesTracked: 115, batteriesRecycled: 40 },
   ]
+
+  const filteredLeaderboard = mockDFWLeaderboard.filter(entry =>
+    entry.user.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    entry.user.city?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    entry.user.school?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    entry.user.grade?.toLowerCase().includes(searchQuery.toLowerCase())
+  )
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <Navbar 
-        user={{ name: 'Demo User', email: 'demo@lyt.app' }}
-        ecoPoints={mockImpactStats.ecoPoints}
-      />
-      
+    <div className="min-h-screen">
+      <Navbar ecoPoints={mockImpactStats.ecoPoints} />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-8"
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold text-slate-800 mb-2 flex items-center gap-2">
-                <TrendingUp className="h-8 w-8 text-green-600" />
-                Impact Dashboard
-              </h1>
-              <p className="text-slate-600">Track your environmental impact and achievements</p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex items-center gap-2">
-                <Share className="h-4 w-4" />
-                Share
-              </Button>
-              <Button variant="outline" className="flex items-center gap-2">
-                <Download className="h-4 w-4" />
-                Export
-              </Button>
-            </div>
-          </div>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="mb-6 flex items-center gap-2">
+          <TrendingUp className="h-7 w-7 text-accent-healthy" />
+          <h1 className="text-3xl font-bold text-text-primary">Dallas-Fort Worth Community Impact</h1>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Main Content */}
-          <div className="lg:col-span-2 space-y-8">
-            {/* Impact Stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-            >
-              <ImpactStats
-                batteriesTracked={mockImpactStats.batteriesTracked}
-                batteriesRecycled={mockImpactStats.batteriesRecycled}
-                wasteDiverted={mockImpactStats.wasteDiverted}
-                co2Offset={mockImpactStats.co2Offset}
-                waterSaved={mockImpactStats.waterSaved}
-                ecoPoints={mockImpactStats.ecoPoints}
-              />
-            </motion.div>
+        <Tabs value={selectedTab} onValueChange={(v)=>setSelectedTab(v as any)}>
+          <TabsList className="bg-dark-bg-secondary border border-border-dark p-1 rounded-xl">
+            <TabsTrigger value="impact" className="data-[state=active]:bg-accent-healthy/20 data-[state=active]:text-accent-healthy rounded-lg">Impact</TabsTrigger>
+            <TabsTrigger value="achievements" className="data-[state=active]:bg-accent-healthy/20 data-[state=active]:text-accent-healthy rounded-lg">Achievements</TabsTrigger>
+            <TabsTrigger value="leaderboard" className="data-[state=active]:bg-accent-healthy/20 data-[state=active]:text-accent-healthy rounded-lg">Leaderboard</TabsTrigger>
+          </TabsList>
 
-            {/* Monthly Progress */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <Card className="border-0 bg-white shadow-sm">
+          {/* Impact Tab */}
+          <TabsContent value="impact" className="mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <Card className="ly-card">
+                  <CardContent className="p-6">
+                    <ImpactStats
+                      batteriesTracked={mockImpactStats.batteriesTracked}
+                      batteriesRecycled={mockImpactStats.batteriesRecycled}
+                      wasteDiverted={mockImpactStats.wasteDiverted}
+                      co2Offset={mockImpactStats.co2Offset}
+                      waterSaved={mockImpactStats.waterSaved}
+                      ecoPoints={mockImpactStats.ecoPoints}
+                    />
+                  </CardContent>
+                </Card>
+              </div>
+              <div className="space-y-4">
+                <Card className="ly-card">
+                  <CardHeader>
+                    <CardTitle className="text-text-primary">Quick Stats</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 gap-3 text-sm text-text-secondary">
+                      <div>Tracked</div><div className="text-right text-text-primary font-semibold">{mockImpactStats.batteriesTracked}</div>
+                      <div>Recycled</div><div className="text-right text-text-primary font-semibold">{mockImpactStats.batteriesRecycled}</div>
+                      <div>Eco Points</div><div className="text-right text-text-primary font-semibold">{mockImpactStats.ecoPoints}</div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Achievements Tab */}
+          <TabsContent value="achievements" className="mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <Card className="ly-card lg:col-span-1">
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold text-slate-800 flex items-center gap-2">
-                    <Calendar className="h-5 w-5 text-green-600" />
-                    Monthly Progress
-                  </CardTitle>
+                  <CardTitle className="flex items-center gap-2 text-text-primary"><Award className="h-5 w-5 text-accent-warning"/>Progress</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {monthlyData.map((data, index) => (
-                      <motion.div
-                        key={data.month}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ duration: 0.3, delay: index * 0.1 }}
-                        className="flex items-center justify-between p-4 rounded-lg bg-slate-50"
-                      >
-                        <div className="flex items-center gap-4">
-                          <div className="text-lg font-semibold text-slate-800 w-8">{data.month}</div>
-                          <div className="flex gap-6 text-sm text-slate-600">
-                            <div className="flex items-center gap-1">
-                              <Zap className="h-4 w-4 text-blue-600" />
-                              {data.batteries} batteries
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Leaf className="h-4 w-4 text-green-600" />
-                              {data.recycled} recycled
-                            </div>
-                            <div className="flex items-center gap-1">
-                              <Award className="h-4 w-4 text-purple-600" />
-                              {data.points} points
-                            </div>
-                          </div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-sm font-medium text-slate-800">
-                            +{data.points - (index > 0 ? monthlyData[index - 1].points : 0)} points
-                          </div>
-                          <div className="text-xs text-slate-500">this month</div>
-                        </div>
-                      </motion.div>
-                    ))}
+                <CardContent className="space-y-3 text-sm">
+                  <div className="flex items-center justify-between text-text-secondary">
+                    <span>Achievements</span>
+                    <span className="text-text-primary font-semibold">{mockUserStats.achievementsUnlocked}/{mockUserStats.totalAchievements}</span>
+                  </div>
+                  <div className="w-full h-2 bg-border-dark rounded-full">
+                    <div className="h-2 bg-accent-healthy rounded-full" style={{ width: `${(mockUserStats.achievementsUnlocked/mockUserStats.totalAchievements)*100}%` }} />
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
 
-            {/* Achievements */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-            >
-              <Card className="border-0 bg-white shadow-sm">
+              <Card className="ly-card lg:col-span-2">
                 <CardHeader>
-                  <CardTitle className="text-xl font-semibold text-slate-800 flex items-center gap-2">
-                    <Award className="h-5 w-5 text-green-600" />
-                    Achievements
-                  </CardTitle>
+                  <CardTitle className="text-text-primary flex items-center gap-2"><Award className="h-5 w-5 text-accent-healthy"/>All Achievements</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {achievements.map((achievement, index) => (
-                      <motion.div
-                        key={achievement.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3, delay: index * 0.1 }}
-                        className={`p-4 rounded-lg border-2 transition-all duration-300 ${
-                          achievement.earned
-                            ? 'border-green-200 bg-green-50'
-                            : 'border-slate-200 bg-slate-50'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <div className="text-2xl">{achievement.icon}</div>
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-slate-800">{achievement.title}</h3>
-                            <p className="text-sm text-slate-600">{achievement.description}</p>
-                            {achievement.earned ? (
-                              <div className="mt-2">
-                                <Badge variant="default" className="bg-green-100 text-green-700 text-xs">
-                                  ✓ Earned
-                                </Badge>
-                                <div className="text-xs text-slate-500 mt-1">
-                                  {achievement.earnedAt?.toLocaleDateString()}
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="mt-2">
-                                <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
-                                  <span>Progress</span>
-                                  <span>{Math.round(achievement.progress! * 100)}%</span>
-                                </div>
-                                <div className="w-full bg-slate-200 rounded-full h-2">
-                                  <div
-                                    className="bg-green-500 h-2 rounded-full transition-all duration-300"
-                                    style={{ width: `${achievement.progress! * 100}%` }}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </motion.div>
+                    {mockAchievements.map((a)=> (
+                      <AchievementCard key={a.id} achievement={a} userStats={mockUserStats} isUnlocked={unlockedAchievements.some(u=>u.id===a.id)} progress={50} />
                     ))}
                   </div>
                 </CardContent>
               </Card>
-            </motion.div>
-          </div>
+            </div>
+          </TabsContent>
 
-          {/* Sidebar */}
-          <div className="space-y-6">
-            {/* LYT Mascot */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
-            >
-              <LytMascot
-                ecoPoints={mockImpactStats.ecoPoints}
-                batteriesRecycled={mockImpactStats.batteriesRecycled}
-              />
-            </motion.div>
-
-            {/* Impact Goals */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
-            >
-              <Card className="border-0 bg-white shadow-sm">
-                <CardHeader>
-                  <CardTitle className="text-lg font-semibold text-slate-800 flex items-center gap-2">
-                    <Target className="h-5 w-5 text-green-600" />
-                    Your Goals
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-slate-600">Recycle 10 batteries</span>
-                      <span className="font-medium text-slate-800">5/10</span>
-                    </div>
-                    <div className="w-full bg-slate-200 rounded-full h-2">
-                      <div className="bg-green-500 h-2 rounded-full" style={{ width: '50%' }} />
-                    </div>
+          {/* Leaderboard Tab */}
+          <TabsContent value="leaderboard" className="mt-6">
+            <Card className="ly-card">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-text-primary"><Trophy className="h-5 w-5 text-accent-warning"/>Top Eco Heroes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-col sm:flex-row gap-3 mb-4">
+                  <Input placeholder="Search name, city, or school" value={searchQuery} onChange={(e)=>setSearchQuery(e.target.value)} />
+                  <div className="flex items-center gap-2 text-text-secondary text-sm">
+                    <Search className="h-4 w-4"/>
+                    <span>{filteredLeaderboard.length} results</span>
                   </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-slate-600">Reach 500 eco points</span>
-                      <span className="font-medium text-slate-800">150/500</span>
-                    </div>
-                    <div className="w-full bg-slate-200 rounded-full h-2">
-                      <div className="bg-green-500 h-2 rounded-full" style={{ width: '30%' }} />
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-slate-600">Divert 5 lbs waste</span>
-                      <span className="font-medium text-slate-800">2.5/5</span>
-                    </div>
-                    <div className="w-full bg-slate-200 rounded-full h-2">
-                      <div className="bg-green-500 h-2 rounded-full" style={{ width: '50%' }} />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-
-            {/* Environmental Impact */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.6 }}
-            >
-              <Card className="border-0 bg-gradient-to-br from-green-50 to-blue-50">
-                <CardContent className="p-6 text-center">
-                  <div className="text-4xl mb-4">🌍</div>
-                  <h3 className="text-lg font-semibold text-slate-800 mb-2">Environmental Impact</h3>
-                  <p className="text-sm text-slate-600 mb-4">
-                    Your battery tracking is making a real difference for the planet!
-                  </p>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex items-center justify-center gap-2">
-                      <Leaf className="h-4 w-4 text-green-600" />
-                      <span>Equivalent to planting {Math.round(mockImpactStats.co2Offset * 0.5)} trees</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-2">
-                      <Droplets className="h-4 w-4 text-blue-600" />
-                      <span>Saved {mockImpactStats.waterSaved} gallons of water</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-        </div>
+                </div>
+                <div className="space-y-3">
+                  {filteredLeaderboard.map((entry)=> (
+                    <LeaderboardCard key={entry.user.id} entry={entry} currentUserId="current_user" />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   )

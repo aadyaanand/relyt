@@ -14,78 +14,59 @@ import {
   Plus, 
   Battery as BatteryIcon, 
   TrendingUp, 
-  Calendar
+  Calendar,
+  LogIn,
+  UserPlus
 } from 'lucide-react'
+import Link from 'next/link'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { FuzzyBattery } from '@/design-system/components/FuzzyBattery'
 import { ImpactMetric } from '@/design-system/components/ImpactMetric'
 import { GlowCard } from '@/design-system/components/GlowCard'
-
-// Mock data for demonstration
-const mockBatteries: Battery[] = [
-  {
-    id: '1',
-    userId: 'user1',
-    type: BatteryType.AA,
-    brand: 'Duracell',
-    model: 'AA Procell',
-    voltage: 1.45,
-    capacity: 2800,
-    health: HealthStatus.GOOD,
-    status: BatteryStatus.ACTIVE,
-    scannedAt: new Date('2024-01-15'),
-    notes: 'Used in TV remote',
-    createdAt: new Date('2024-01-15'),
-    updatedAt: new Date('2024-01-15')
-  },
-  {
-    id: '2',
-    userId: 'user1',
-    type: BatteryType.LITHIUM_ION,
-    brand: 'Samsung',
-    model: '18650',
-    voltage: 3.8,
-    capacity: 2600,
-    health: HealthStatus.EXCELLENT,
-    status: BatteryStatus.ACTIVE,
-    scannedAt: new Date('2024-01-20'),
-    notes: 'Power bank battery',
-    createdAt: new Date('2024-01-20'),
-    updatedAt: new Date('2024-01-20')
-  },
-  {
-    id: '3',
-    userId: 'user1',
-    type: BatteryType.AAA,
-    brand: 'Energizer',
-    model: 'AAA Max',
-    voltage: 0.8,
-    capacity: 1200,
-    health: HealthStatus.POOR,
-    status: BatteryStatus.ACTIVE,
-    scannedAt: new Date('2024-01-25'),
-    notes: 'Needs recycling',
-    createdAt: new Date('2024-01-25'),
-    updatedAt: new Date('2024-01-25')
-  }
-]
-
-const mockImpactStats = {
-  batteriesTracked: 12,
-  batteriesRecycled: 5,
-  wasteDiverted: 2.5,
-  co2Offset: 8.5,
-  waterSaved: 12.5,
-  ecoPoints: 150
-}
+import { getUser, User } from '@/lib/auth'
+import { getBatteries, deleteBattery as removeBattery } from '@/lib/batteries'
+import { calculateImpactStats } from '@/utils/calculateImpact'
 
 export default function DashboardPage() {
-  const [batteries, setBatteries] = useState<Battery[]>(mockBatteries)
-  const [impactStats] = useState(mockImpactStats)
+  const router = useRouter()
+  const [user, setUser] = useState<User | null>(null)
+  const [batteries, setBatteries] = useState<Battery[]>([])
+  const [impactStats, setImpactStats] = useState({
+    batteriesTracked: 0,
+    batteriesRecycled: 0,
+    wasteDiverted: 0,
+    co2Offset: 0,
+    waterSaved: 0,
+    ecoPoints: 0
+  })
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'excellent' | 'good' | 'fair' | 'poor'>('all')
 
-  const filteredBatteries = batteries.filter(battery => {
+  // Load user and batteries from localStorage on mount
+  useEffect(() => {
+    const savedUser = getUser()
+    if (savedUser) {
+      setUser(savedUser)
+      loadBatteries(savedUser.id)
+    }
+  }, [])
+
+  const loadBatteries = (userId: string) => {
+    const allBatteries = getBatteries()
+    const userBatteries = allBatteries.filter(b => b.userId === userId)
+    setBatteries(userBatteries)
+    
+    // Calculate impact stats from batteries
+    const stats = calculateImpactStats(userBatteries)
+    setImpactStats(stats)
+  }
+
+  // Filter active batteries only (exclude recycled)
+  const activeBatteries = batteries.filter(b => b.status !== BatteryStatus.RECYCLED)
+  
+  const filteredBatteries = activeBatteries.filter(battery => {
     if (selectedFilter === 'all') return true
-    return battery.health.toLowerCase() === selectedFilter
+    return battery.health === selectedFilter.toUpperCase()
   })
 
   const handleAddBattery = () => {
@@ -104,29 +85,105 @@ export default function DashboardPage() {
   }
 
   const handleDeleteBattery = (id: string) => {
-    // Remove battery from state
-    setBatteries(prev => prev.filter(battery => battery.id !== id))
-    // Show success message (you could add a toast notification here)
+    if (!user) return
+    
+    removeBattery(id)
+    loadBatteries(user.id)
     alert('Battery deleted successfully!')
+  }
+
+  // Show sign-up prompt if user is not logged in
+  if (!user) {
+  return (
+    <div className="min-h-screen relative">
+      <Navbar user={user} />
+        
+        <div className="container-max py-8">
+          <div className="max-w-2xl mx-auto mt-20">
+            <motion.div
+              initial={{ opacity: 1, y: 0 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0 }}
+              className="text-center mb-12"
+            >
+              <div className="text-6xl mb-6">🔋</div>
+              <h1 className="text-4xl font-bold text-white mb-4">Welcome to LYT</h1>
+              <p className="text-xl text-gray-300 mb-8">
+                Track your batteries and environmental impact in the Dallas-Fort Worth area
+              </p>
+            </motion.div>
+
+            <GlowCard glow={true} className="mb-8">
+              <CardContent className="p-8 text-center">
+                <h2 className="text-2xl font-semibold text-text-primary mb-4">
+                  Get Started
+                </h2>
+                <p className="text-text-secondary mb-8">
+                  Sign up for a free account to start tracking your batteries, find recycling centers, and make a positive environmental impact.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Button asChild size="lg" className="btn-primary text-lg px-8 py-6">
+                    <Link href="/auth/signup">
+                      <UserPlus className="h-5 w-5 mr-2" />
+                      Sign Up Free
+                    </Link>
+                  </Button>
+                  <Button asChild size="lg" variant="outline" className="btn-secondary text-lg px-8 py-6">
+                    <Link href="/auth/signin">
+                      <LogIn className="h-5 w-5 mr-2" />
+                      Sign In
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </GlowCard>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="ly-card text-center p-6">
+                <div className="text-3xl mb-3">📊</div>
+                <h3 className="font-semibold text-text-primary mb-2">Track Batteries</h3>
+                <p className="text-sm text-text-secondary">
+                  Monitor battery health and lifecycle
+                </p>
+              </div>
+              <div className="ly-card text-center p-6">
+                <div className="text-3xl mb-3">♻️</div>
+                <h3 className="font-semibold text-text-primary mb-2">Find Recycling</h3>
+                <p className="text-sm text-text-secondary">
+                  Discover drop-off locations in DFW
+                </p>
+              </div>
+              <div className="ly-card text-center p-6">
+                <div className="text-3xl mb-3">🌱</div>
+                <h3 className="font-semibold text-text-primary mb-2">Earn Points</h3>
+                <p className="text-sm text-text-secondary">
+                  Build your eco impact profile
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
     <div className="min-h-screen relative">
       <Navbar 
-        user={{ name: 'Demo User', email: 'demo@lyt.app' }}
+        user={user}
         ecoPoints={impactStats.ecoPoints}
       />
       
       <div className="container-max py-8">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 1, y: 0 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          transition={{ duration: 0 }}
           className="mb-8"
         >
-          <h1 className="text-3xl font-bold text-slate-800 mb-2">Dashboard</h1>
-          <p className="text-slate-600">Track your batteries and environmental impact</p>
+          <h1 className="text-3xl font-bold text-white mb-2">Dashboard</h1>
+          <p className="text-gray-300">Track your batteries and environmental impact in the Dallas-Fort Worth area</p>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -134,9 +191,9 @@ export default function DashboardPage() {
           <div className="lg:col-span-2 space-y-8">
             {/* Impact Stats */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 1, y: 0 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
+              transition={{ duration: 0 }}
             >
               <ImpactStats
                 batteriesTracked={impactStats.batteriesTracked}
@@ -150,9 +207,9 @@ export default function DashboardPage() {
 
             {/* Battery Management */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 1, y: 0 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+              transition={{ duration: 0 }}
             >
               <GlowCard glow={true}>
                 <div className="flex items-center justify-between mb-6">
@@ -174,7 +231,7 @@ export default function DashboardPage() {
                       onClick={() => setSelectedFilter('all')}
                       className={selectedFilter === 'all' ? 'btn-primary' : 'btn-secondary'}
                     >
-                      All ({batteries.length})
+                      All ({activeBatteries.length})
                     </Button>
                     <Button
                       variant={selectedFilter === 'excellent' ? 'default' : 'outline'}
@@ -250,21 +307,22 @@ export default function DashboardPage() {
           <div className="space-y-6">
             {/* LYT Mascot */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 1, x: 0 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
+              transition={{ duration: 0 }}
             >
               <LytMascot
                 ecoPoints={impactStats.ecoPoints}
                 batteriesRecycled={impactStats.batteriesRecycled}
+                batteriesTracked={impactStats.batteriesTracked}
               />
             </motion.div>
 
             {/* Quick Actions */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 1, x: 0 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.4 }}
+              transition={{ duration: 0 }}
             >
               <GlowCard title="Quick Actions" glow={true}>
                 <div className="space-y-3">
@@ -286,25 +344,25 @@ export default function DashboardPage() {
 
             {/* Recent Activity */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
+              initial={{ opacity: 1, x: 0 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.5 }}
+              transition={{ duration: 0 }}
             >
               <GlowCard title="Recent Activity" glow={true}>
                 <CardContent className="space-y-3">
                   <div className="flex items-center gap-3 text-sm">
                     <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-slate-600">Added AA Duracell battery</span>
+                    <span className="text-gray-300">Added AA Duracell battery</span>
                     <Badge variant="outline" className="text-xs">2h ago</Badge>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                    <span className="text-slate-600">Recycled 3 batteries</span>
+                    <span className="text-gray-300">Recycled 3 batteries</span>
                     <Badge variant="outline" className="text-xs">1d ago</Badge>
                   </div>
                   <div className="flex items-center gap-3 text-sm">
                     <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span className="text-slate-600">Earned Eco Warrior badge</span>
+                    <span className="text-gray-300">Earned Eco Warrior badge</span>
                     <Badge variant="outline" className="text-xs">3d ago</Badge>
                   </div>
                 </CardContent>

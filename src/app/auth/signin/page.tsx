@@ -9,13 +9,25 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Mail, Lock, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { saveUser, getUser } from '@/lib/auth';
 
 export default function SignInPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+
+  // Redirect if already logged in
+  useEffect(() => {
+    const user = getUser();
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,8 +36,16 @@ export default function SignInPage() {
     // Simulate API call
     await new Promise(resolve => setTimeout(resolve, 2000));
     
+    // Save user session
+    saveUser({
+      id: 'user_' + Date.now(),
+      name: formData.email.split('@')[0] || 'User',
+      email: formData.email,
+      image: null
+    });
+    
     // Redirect to dashboard
-    window.location.href = '/dashboard';
+    router.push('/dashboard');
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +56,7 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50 flex items-center justify-center p-4">
+    <div className="min-h-screen min-h-screen relative flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -44,20 +64,20 @@ export default function SignInPage() {
         className="w-full max-w-md"
       >
         <div className="mb-8 text-center">
-          <Link href="/" className="inline-flex items-center gap-2 text-slate-600 hover:text-slate-800 mb-6">
+          <Link href="/" className="inline-flex items-center gap-2 text-slate-600 hover:text-text-primary mb-6">
             <ArrowLeft className="h-4 w-4" />
             Back to Home
           </Link>
           <div className="flex items-center justify-center gap-2 mb-4">
             <div className="text-3xl">🔋</div>
-            <h1 className="text-2xl font-bold text-slate-800">LYT</h1>
+            <h1 className="text-2xl font-bold text-text-primary">LYT</h1>
           </div>
           <p className="text-slate-600">Welcome back to your eco journey</p>
         </div>
 
         <Card className="lyt-card">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-semibold text-slate-800">Sign In</CardTitle>
+            <CardTitle className="text-2xl font-semibold text-text-primary">Sign In</CardTitle>
             <p className="text-slate-600">Continue your battery tracking journey</p>
           </CardHeader>
           <CardContent>
@@ -112,9 +132,13 @@ export default function SignInPage() {
                     Remember me
                   </label>
                 </div>
-                <Link href="/auth/forgot-password" className="text-sm text-blue-600 hover:text-blue-700">
+                <button
+                  type="button"
+                  onClick={() => alert('Password reset functionality coming soon!')}
+                  className="text-sm text-blue-600 hover:text-blue-700 cursor-pointer"
+                >
                   Forgot password?
-                </Link>
+                </button>
               </div>
 
               <Button
@@ -148,12 +172,20 @@ export default function SignInPage() {
                   type="button"
                   variant="outline"
                   className="w-full"
-                  onClick={() => {
+                  onClick={async () => {
                     // Simulate Google OAuth
                     setIsLoading(true);
-                    setTimeout(() => {
-                      window.location.href = '/dashboard';
-                    }, 1500);
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                    
+                    // Save user session
+                    saveUser({
+                      id: 'google_user_' + Date.now(),
+                      name: 'Google User',
+                      email: 'user@gmail.com',
+                      image: null
+                    });
+                    
+                    router.push('/dashboard');
                   }}
                 >
                   <svg className="w-5 h-5 mr-2" viewBox="0 0 24 24">

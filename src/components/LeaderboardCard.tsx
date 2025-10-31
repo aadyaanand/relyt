@@ -24,10 +24,11 @@ const LeaderboardCard: React.FC<LeaderboardCardProps> = ({
   };
 
   const getRankColor = (rank: number) => {
-    if (rank === 1) return 'bg-yellow-50 border-yellow-200';
-    if (rank === 2) return 'bg-gray-50 border-gray-200';
-    if (rank === 3) return 'bg-amber-50 border-amber-200';
-    return 'bg-white border-slate-200';
+    // Dark theme tints per rank
+    if (rank === 1) return 'border-amber-400/40 bg-amber-500/10';
+    if (rank === 2) return 'border-gray-400/40 bg-gray-500/10';
+    if (rank === 3) return 'border-yellow-600/40 bg-yellow-600/10';
+    return 'border-border-dark bg-dark-bg-secondary';
   };
 
   return (
@@ -35,7 +36,7 @@ const LeaderboardCard: React.FC<LeaderboardCardProps> = ({
       whileHover={{ scale: 1.02 }}
       whileTap={{ scale: 0.98 }}
     >
-      <Card className={`lyt-card ${getRankColor(entry.rank)} ${isCurrentUser ? 'ring-2 ring-green-500' : ''}`}>
+      <Card className={`ly-card ${getRankColor(entry.rank)} ${isCurrentUser ? 'ring-2 ring-accent-healthy/60' : ''}`}>
         <CardContent className="p-4">
           <div className="flex items-center gap-4">
             <div className="flex-shrink-0">
@@ -50,32 +51,37 @@ const LeaderboardCard: React.FC<LeaderboardCardProps> = ({
             
             <div className="flex-grow">
               <div className="flex items-center gap-2 mb-1">
-                <h3 className={`font-semibold ${isCurrentUser ? 'text-green-700' : 'text-slate-800'}`}>
+                <h3 className={`font-semibold ${isCurrentUser ? 'text-accent-healthy' : 'text-text-primary'}`}>
                   {entry.user.name || 'Anonymous User'}
                 </h3>
                 {isCurrentUser && (
-                  <Badge className="bg-green-100 text-green-700">You</Badge>
+                  <Badge className="bg-accent-healthy/20 text-accent-healthy border border-accent-healthy/30">You</Badge>
                 )}
               </div>
               
-              <div className="flex items-center gap-4 text-sm text-slate-600">
+              <div className="flex items-center gap-4 text-sm text-text-secondary">
                 {entry.user.city && (
                   <span>📍 {entry.user.city}</span>
                 )}
                 {entry.user.school && (
                   <span>🏫 {entry.user.school}</span>
                 )}
+                {entry.user.grade && (
+                  <Badge variant="outline" className="text-xs border-accent-healthy/30 text-accent-healthy">
+                    {entry.user.grade}
+                  </Badge>
+                )}
               </div>
             </div>
             
             <div className="flex-shrink-0 text-right">
-              <div className="text-2xl font-bold text-green-600">
+              <div className="text-2xl font-bold text-accent-healthy">
                 {entry.ecoPoints.toLocaleString()}
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-text-secondary">
                 {entry.batteriesTracked} tracked
               </div>
-              <div className="text-xs text-slate-500">
+              <div className="text-xs text-text-secondary">
                 {entry.batteriesRecycled} recycled
               </div>
             </div>
